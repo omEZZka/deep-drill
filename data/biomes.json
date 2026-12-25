@@ -4,7 +4,7 @@
     "name": "Верхний слой",
     "from_depth": 0,
     "to_depth": 80,
-    "color": "#6b5945",
+    "color": "#7a6146",
     "hardness": 1.0,
     "ore_weights": {"stone": 60, "coal": 25, "copper": 15}
   },
@@ -13,7 +13,7 @@
     "name": "Глиняные пещеры",
     "from_depth": 80,
     "to_depth": 200,
-    "color": "#5a4c46",
+    "color": "#6b5450",
     "hardness": 1.4,
     "ore_weights": {"stone": 35, "coal": 15, "copper": 30, "iron": 20}
   },
@@ -22,7 +22,7 @@
     "name": "Кристальные залы",
     "from_depth": 200,
     "to_depth": 400,
-    "color": "#354660",
+    "color": "#3d5375",
     "hardness": 2.0,
     "ore_weights": {"copper": 15, "iron": 25, "crystal": 30, "silver": 30}
   },
@@ -31,7 +31,7 @@
     "name": "Глубинный разлом",
     "from_depth": 400,
     "to_depth": 9999,
-    "color": "#2b2240",
+    "color": "#3a2f58",
     "hardness": 3.0,
     "ore_weights": {"crystal": 20, "silver": 20, "gold": 30, "obsidian": 30}
   }

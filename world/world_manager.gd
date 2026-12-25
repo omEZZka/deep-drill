@@ -7,6 +7,9 @@ const CHUNK_PX := CHUNK_SIZE * TILE
 var chunks: Dictionary = {}
 var _loaded_center := Vector2i(999999, 999999)
 
+func _ready() -> void:
+	add_to_group("world")
+
 func update_around(pos: Vector2) -> void:
 	var center := Vector2i(int(floor(pos.x / float(CHUNK_PX))), int(floor(pos.y / float(CHUNK_PX))))
 	if center == _loaded_center:
@@ -24,8 +27,8 @@ func update_around(pos: Vector2) -> void:
 			to_remove.append(key)
 	for key in to_remove:
 		var data: Dictionary = chunks[key]
-		var sprite: Sprite2D = data["sprite"]
-		sprite.queue_free()
+		var node: Node2D = data["node"]
+		node.queue_free()
 		chunks.erase(key)
 
 func _create_chunk(key: Vector2i) -> void:
@@ -40,17 +43,26 @@ func _create_chunk(key: Vector2i) -> void:
 		for lx in range(CHUNK_SIZE):
 			var col := key.x * CHUNK_SIZE + lx
 			row.append(_tile_kind(col, row_idx))
-			vrow.append(absi((col * 31 + row_idx * 17) % 4))
+			vrow.append(posmod(col * 31 + row_idx * 17, TileTextureGen.VARIANTS))
 		tiles.append(row)
 		variants.append(vrow)
-	var img := Image.create(CHUNK_PX, CHUNK_PX, false, Image.FORMAT_RGBA8)
-	img.fill(Color("0b1420"))
-	var sprite := Sprite2D.new()
-	sprite.centered = false
-	sprite.position = Vector2(float(key.x * CHUNK_PX), float(key.y * CHUNK_PX))
-	add_child(sprite)
-	chunks[key] = {"sprite": sprite, "tiles": tiles, "variants": variants, "hp": {}, "cracks": {}, "image": img, "biomes": biomes}
-	_redraw_chunk(key)
+	var node := Node2D.new()
+	node.position = Vector2(float(key.x * CHUNK_PX), float(key.y * CHUNK_PX))
+	add_child(node)
+	var sprites: Dictionary = {}
+	for ly in range(CHUNK_SIZE):
+		for lx in range(CHUNK_SIZE):
+			var ore_id := str(tiles[ly][lx])
+			if ore_id == "":
+				continue
+			var cell := Vector2i(lx, ly)
+			var sprite := Sprite2D.new()
+			sprite.centered = false
+			sprite.position = Vector2(float(lx * TILE), float(ly * TILE))
+			sprite.texture = TileTextureGen.tile_texture(ore_id, str(biomes[ly]), int(variants[ly][lx]))
+			node.add_child(sprite)
+			sprites[cell] = sprite
+	chunks[key] = {"node": node, "tiles": tiles, "variants": variants, "biomes": biomes, "hp": {}, "sprites": sprites, "crack_sprites": {}}
 
 func _tile_kind(col: int, row_idx: int) -> String:
 	if row_idx < 2:
@@ -102,7 +114,6 @@ func damage_at(world_pos: Vector2, damage: float) -> bool:
 	var ly := row_idx - key.y * CHUNK_SIZE
 	var cell_key := Vector2i(lx, ly)
 	var hp: Dictionary = data["hp"]
-	var cracks: Dictionary = data["cracks"]
 	var biome := DataDB.biome_at_depth(depth_from_row(row_idx))
 	var ore_data := DataDB.ore(ore_id)
 	var max_hp := float(ore_data.get("hardness", 1.0)) * float(biome.get("hardness", 1.0)) * 10.0
@@ -110,49 +121,77 @@ func damage_at(world_pos: Vector2, damage: float) -> bool:
 	if current > 0.0:
 		hp[cell_key] = current
 		var level := clampi(int((1.0 - current / max_hp) * 4.0), 1, 3)
-		if int(cracks.get(cell_key, 0)) != level:
-			cracks[cell_key] = level
-			_redraw_chunk(key)
+		_set_cracks(data, cell_key, level)
 		return false
 	hp.erase(cell_key)
-	cracks.erase(cell_key)
+	_remove_crack_sprite(data, cell_key)
 	data["tiles"][ly][lx] = ""
-	_redraw_chunk(key)
+	var sprites: Dictionary = data["sprites"]
+	if sprites.has(cell_key):
+		var sprite: Sprite2D = sprites[cell_key]
+		sprite.queue_free()
+		sprites.erase(cell_key)
 	_spawn_drop(tile_center(col, row_idx), ore_id)
 	EventBus.block_broken.emit(Vector2i(col, row_idx), ore_id, damage >= max_hp * 0.6)
 	return true
 
+func clear_cell(col: int, row_idx: int) -> void:
+	var key := Vector2i(int(floor(float(col) / float(CHUNK_SIZE))), int(floor(float(row_idx) / float(CHUNK_SIZE))))
+	if not chunks.has(key):
+		return
+	var data: Dictionary = chunks[key]
+	var lx := col - key.x * CHUNK_SIZE
+	var ly := row_idx - key.y * CHUNK_SIZE
+	if str(data["tiles"][ly][lx]) == "":
+		return
+	data["tiles"][ly][lx] = ""
+	var cell_key := Vector2i(lx, ly)
+	var hp: Dictionary = data["hp"]
+	hp.erase(cell_key)
+	_remove_crack_sprite(data, cell_key)
+	var sprites: Dictionary = data["sprites"]
+	if sprites.has(cell_key):
+		var sprite: Sprite2D = sprites[cell_key]
+		sprite.queue_free()
+		sprites.erase(cell_key)
+
+func _set_cracks(data: Dictionary, cell_key: Vector2i, level: int) -> void:
+	var crack_sprites: Dictionary = data["crack_sprites"]
+	var sprite: Sprite2D = null
+	if crack_sprites.has(cell_key):
+		sprite = crack_sprites[cell_key]
+	else:
+		sprite = Sprite2D.new()
+		sprite.centered = false
+		sprite.position = Vector2(float(cell_key.x * TILE), float(cell_key.y * TILE))
+		var node: Node2D = data["node"]
+		node.add_child(sprite)
+		crack_sprites[cell_key] = sprite
+	sprite.texture = TileTextureGen.crack_texture(level)
+
+func _remove_crack_sprite(data: Dictionary, cell_key: Vector2i) -> void:
+	var crack_sprites: Dictionary = data["crack_sprites"]
+	if crack_sprites.has(cell_key):
+		var sprite: Sprite2D = crack_sprites[cell_key]
+		if is_instance_valid(sprite):
+			sprite.queue_free()
+		crack_sprites.erase(cell_key)
+
 func _spawn_drop(pos: Vector2, ore_id: String) -> void:
+	var root_node: Node = get_tree().current_scene
+	if root_node == null:
+		root_node = get_parent()
+	if root_node == null:
+		return
 	var pickup: OrePickup = OrePickup.new()
 	pickup.ore_id = ore_id
 	pickup.amount = 1
 	pickup.position = pos
-	get_tree().current_scene.add_child(pickup)
+	pickup.world = self
+	root_node.add_child(pickup)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	if rng.randf() < 0.035:
 		var chest: Chest = Chest.new()
-		chest.position = pos + Vector2(0.0, 12.0)
-		get_tree().current_scene.add_child(chest)
-
-func _redraw_chunk(key: Vector2i) -> void:
-	var data: Dictionary = chunks[key]
-	var img: Image = data["image"]
-	var tiles: Array = data["tiles"]
-	var variants: Array = data["variants"]
-	var biomes: Array = data["biomes"]
-	var cracks: Dictionary = data["cracks"]
-	img.fill(Color("0b1420"))
-	for ly in range(CHUNK_SIZE):
-		var biome_id := str(biomes[ly])
-		for lx in range(CHUNK_SIZE):
-			var ore_id := str(tiles[ly][lx])
-			if ore_id == "":
-				continue
-			var tile_img := TileTextureGen.tile_image(ore_id, biome_id, int(variants[ly][lx]))
-			img.blit_rect(tile_img, Rect2i(0, 0, TILE, TILE), Vector2i(lx * TILE, ly * TILE))
-			var cell_key := Vector2i(lx, ly)
-			if cracks.has(cell_key):
-				TileTextureGen.draw_cracks(img, lx * TILE, ly * TILE, int(cracks[cell_key]), Color.html(str(DataDB.ore(ore_id).get("color", "#888888"))))
-	var sprite: Sprite2D = data["sprite"]
-	sprite.texture = ImageTexture.create_from_image(img)
+		chest.position = pos
+		root_node.add_child(chest)
