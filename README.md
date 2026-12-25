@@ -4,7 +4,7 @@
 
 ## Скачать APK
 
-Последний APK: [релизы](https://github.com/omEZZka/deep-drill/releases) (файл `deep-drill-2.0.0.apk`, debug-подпись).
+Последний APK: [deep-drill-2.0.0.apk](https://github.com/omEZZka/deep-drill/releases/download/v2.0.0/deep-drill-2.0.0.apk) (debug-подпись).
 
 ## Игровой цикл
 
