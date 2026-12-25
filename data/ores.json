@@ -1,6 +1,10 @@
 {
-  "stone": {"name": "Камень", "price": 2, "weight": 1},
-  "copper": {"name": "Медь", "price": 8, "weight": 1},
-  "crystal": {"name": "Кристалл", "price": 22, "weight": 2},
-  "gold": {"name": "Золото", "price": 45, "weight": 2}
+  "stone": {"name": "Камень", "color": "#7b8494", "value": 2, "hardness": 1.0, "weight": 1, "rarity": 1, "shape": [[0,0],[1,0],[0,1],[1,1]]},
+  "coal": {"name": "Уголь", "color": "#3a3d46", "value": 5, "hardness": 1.2, "weight": 1, "rarity": 1, "shape": [[0,0],[1,0],[2,0],[1,1]]},
+  "copper": {"name": "Медь", "color": "#dc8750", "value": 9, "hardness": 1.5, "weight": 1, "rarity": 2, "shape": [[0,0],[1,0],[2,0],[3,0]]},
+  "iron": {"name": "Железо", "color": "#aeb8c4", "value": 16, "hardness": 2.0, "weight": 2, "rarity": 2, "shape": [[0,0],[1,0],[2,0],[0,1]]},
+  "crystal": {"name": "Кристалл", "color": "#63dbd3", "value": 28, "hardness": 2.6, "weight": 2, "rarity": 3, "shape": [[0,0],[1,0],[1,1],[2,1]]},
+  "silver": {"name": "Серебро", "color": "#d4dce6", "value": 40, "hardness": 3.0, "weight": 2, "rarity": 3, "shape": [[0,0],[0,1],[0,2],[1,2]]},
+  "gold": {"name": "Золото", "color": "#f0c45b", "value": 65, "hardness": 3.6, "weight": 3, "rarity": 4, "shape": [[0,0],[1,0],[0,1],[1,1],[2,1]]},
+  "obsidian": {"name": "Обсидиан", "color": "#8a5cc9", "value": 110, "hardness": 4.5, "weight": 3, "rarity": 5, "shape": [[0,0],[1,0],[2,0],[1,1],[1,2]]}
 }

@@ -1,0 +1,10 @@
+[
+  {"id": "hardened", "name": "Закалка", "weight": 20, "trigger": "passive", "stat": "power", "value": 0.20, "desc": "+20% к силе бура"},
+  {"id": "turbo", "name": "Турбо", "weight": 20, "trigger": "passive", "stat": "speed", "value": 0.15, "desc": "+15% к скорости бурения"},
+  {"id": "reinforced", "name": "Усиление", "weight": 18, "trigger": "passive", "stat": "durability", "value": 0.25, "desc": "+25% к прочности бура"},
+  {"id": "magnet", "name": "Магнит", "weight": 14, "trigger": "passive", "stat": "magnet", "value": 90.0, "desc": "+90 px к радиусу магнита"},
+  {"id": "merchant", "name": "Торговец", "weight": 12, "trigger": "passive", "stat": "value", "value": 0.25, "desc": "+25% к цене руды"},
+  {"id": "lucky", "name": "Удача", "weight": 10, "trigger": "on_break", "stat": "crit_chance", "value": 0.12, "desc": "12% шанс крита при добыче"},
+  {"id": "surge", "name": "Импульс", "weight": 8, "trigger": "on_crit", "stat": "crit_mult", "value": 2.0, "desc": "Крит наносит вдвое больше урона"},
+  {"id": "overflow", "name": "Избыток", "weight": 8, "trigger": "on_break", "stat": "extra_drop", "value": 0.15, "desc": "15% шанс двойного дропа"}
+]

@@ -4,8 +4,8 @@ config_version=5
 
 config/name="Deep Drill"
 config/description="2D offline digging game with drill crafting"
-run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.4", "GL Compatibility")
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
 boot_splash/bg_color=Color(0.031, 0.067, 0.114, 1)
 boot_splash/show_image=false
 
@@ -21,13 +21,18 @@ window/handheld/orientation=1
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
+textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.031, 0.067, 0.114, 1)
 
 [autoload]
 
 EventBus="*res://core/event_bus.gd"
-BalanceConfig="*res://core/balance_config.gd"
-GameState="*res://core/game_state.gd"
+DataDB="*res://core/data_db.gd"
 SaveManager="*res://core/save_manager.gd"
+GameState="*res://core/game_state.gd"
+
+[layer_names]
+
+2d_physics/layer_1="player"
+2d_physics/layer_2="tiles"
